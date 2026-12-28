@@ -1,0 +1,13 @@
+{
+  "name": "Tavelle — Your life, your story.",
+  "short_name": "Tavelle",
+  "description": "A little space for all your chapters.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#F1DEDF",
+  "icons": [
+    { "src": "./assets/logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,23 @@
+import { escapeHtml } from '../utils/helpers.js';
+import { state } from '../state.js';
+
+export function showToast(message, icon = '✨') {
+  const stack = document.getElementById('toast-container');
+  if (!stack) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `${icon} ${escapeHtml(message)}`;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+export function applyTheme(themeId) {
+  document.body.setAttribute('data-theme', themeId || 'coquette');
+}
+
+export function renderAvatar(size = 48) {
+  if (state.settings.userPhoto) {
+    return `<img src="${state.settings.userPhoto}" alt="Profile" style="width:${size}px;height:${size}px;border-radius:16px;object-fit:contain;background:#fff;border:2px solid #fff;" />`;
+  }
+  return `<div class="brand-mark" style="width:${size}px;height:${size}px;"><img src="./assets/logo.png" alt="Tavelle" onerror="this.onerror=null;this.src='./logo.png';" /></div>`;
+}

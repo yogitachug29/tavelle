@@ -1,0 +1,18 @@
+@media (min-width: 640px) {
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .toast-stack { left: auto; width: 360px; }
+}
+
+@media (min-width: 1024px) {
+  .mobile-header, .mobile-bottom-nav { display: none; }
+  .desktop-sidebar {
+    display: flex; flex-direction: column; position: fixed; inset-block: 0; left: 0;
+    width: 256px; padding: 22px 14px; background: rgba(255, 253, 251, 0.9);
+    border-right: 1px solid var(--border-soft); z-index: 30;
+  }
+  .app-main { margin-left: 256px; padding: 32px 36px 48px; }
+  .fab-btn { right: 28px; bottom: 28px; }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
