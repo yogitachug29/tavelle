@@ -5,6 +5,7 @@ import { escapeHtml, fileToDataURL, uid } from '../../utils/helpers.js';
 import { idbDelete, idbPut } from '../../database/db.js';
 import { confirmDialog } from '../../components/modals.js';
 import { showToast } from '../../components/shared.js';
+import { openImageCropper } from '../../components/imageCropper.js';
 
 let recorder = null;
 let chunks = [];
@@ -87,8 +88,17 @@ export function bindJournal(ctx) {
     };
   });
   document.getElementById('j-photos')?.addEventListener('change', async (e) => {
-    for (const f of Array.from(e.target.files || [])) state.draftPhotos.push(await fileToDataURL(f));
-    showToast(`${state.draftPhotos.length} photo(s) attached.`, '📸');
+    const files = Array.from(e.target.files || []);
+    let added = 0;
+    for (const f of files) {
+      const cropped = await openImageCropper(f, { aspect: 1, maxSize: 1080, title: 'Crop Photo' });
+      if (cropped) {
+        state.draftPhotos.push(cropped);
+        added++;
+      }
+    }
+    e.target.value = '';
+    if (added > 0) showToast(`${state.draftPhotos.length} photo(s) attached.`, '📸');
   });
   document.getElementById('j-voice')?.addEventListener('click', async () => {
     if (!state.isRecording) {

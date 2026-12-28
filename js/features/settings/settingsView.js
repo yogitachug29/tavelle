@@ -1,12 +1,13 @@
 import { THEMES } from '../../config.js';
 import { state } from '../../state.js';
 import { getProfileMeta } from '../../utils/dates.js';
-import { escapeHtml, fileToDataURL } from '../../utils/helpers.js';
+import { escapeHtml } from '../../utils/helpers.js';
 import { idbPut } from '../../database/db.js';
 import { clearAllUserData, exportJSONBackup, exportZIPBackup, restoreFromJSONText } from '../../database/backup.js';
 import { confirmDialog } from '../../components/modals.js';
 import { requestNotificationPermission, sendTestNotification } from '../../components/notifications.js';
 import { applyTheme, renderAvatar, showToast } from '../../components/shared.js';
+import { openImageCropper } from '../../components/imageCropper.js';
 
 export function renderSettings() {
   const s = state.settings;
@@ -70,9 +71,15 @@ export function renderSettings() {
 
 export function bindSettings(ctx) {
   document.getElementById('p-photo')?.addEventListener('change', async (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
-    state.settings.userPhoto = await fileToDataURL(f);
-    await idbPut('settings', state.settings); showToast('Profile photo updated.', '📸'); ctx.rerender();
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const cropped = await openImageCropper(f, { aspect: 1, maxSize: 512, title: 'Crop Profile Photo' });
+    e.target.value = '';
+    if (!cropped) return;
+    state.settings.userPhoto = cropped;
+    await idbPut('settings', state.settings);
+    showToast('Profile photo updated.', '📸');
+    ctx.rerender();
   });
   document.querySelectorAll('[data-theme-pick]').forEach((b) => {
     b.onclick = async () => {

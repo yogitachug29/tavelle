@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tavelle-v2';
+const CACHE_NAME = 'tavelle-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const ASSETS = [
   './js/components/modals.js',
   './js/components/notifications.js',
   './js/components/shared.js',
+  './js/components/imageCropper.js',
   './js/features/dashboard/dashboardView.js',
   './js/features/journal/journalView.js',
   './js/features/habits/habitStats.js',

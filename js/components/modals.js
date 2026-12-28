@@ -1,9 +1,10 @@
 import { DAY_LETTERS, GOAL_CATEGORIES, PHOTO_TAGS } from '../config.js';
 import { state } from '../state.js';
 import { todayStr, formatDisplayDate } from '../utils/dates.js';
-import { escapeHtml, fileToDataURL, uid } from '../utils/helpers.js';
+import { escapeHtml, uid } from '../utils/helpers.js';
 import { idbDelete, idbPut } from '../database/db.js';
 import { showToast } from './shared.js';
+import { openImageCropper } from './imageCropper.js';
 
 let modalListenersBound = false;
 
@@ -50,8 +51,8 @@ export function openMemoryModal(onSaved) {
         <input id="m-date" type="date" value="${todayStr()}" class="input" />
         <select id="m-tag" class="select">${PHOTO_TAGS.map((t) => `<option value="${t}">${t}</option>`).join('')}</select>
       </div>
-      <textarea id="m-desc" rows="3" placeholder="Describe this photo (uncropped as uploaded)..." class="textarea"></textarea>
-      <button type="button" id="m-save" class="btn btn-accent">Save to Tavelle</button>
+      <textarea id="m-desc" rows="3" placeholder="Describe this memory..." class="textarea"></textarea>
+      <button type="button" id="m-save" class="btn btn-accent">Crop & Save to Tavelle</button>
     </div>
   `);
   document.getElementById('m-close').onclick = closeModal;
@@ -62,14 +63,36 @@ export function openMemoryModal(onSaved) {
     const date = document.getElementById('m-date').value || todayStr();
     const tag = document.getElementById('m-tag').value;
     const description = document.getElementById('m-desc').value.trim();
+
+    closeModal();
+
+    let saved = 0;
     for (const file of files) {
-      const mem = { id: uid('mem'), date, tag, caption: caption || file.name.replace(/\.[^.]+$/, ''), description, dataUrl: await fileToDataURL(file) };
+      const cropped = await openImageCropper(file, {
+        aspect: 1,
+        maxSize: 1080,
+        title: files.length > 1 ? `Crop Memory (${saved + 1}/${files.length})` : 'Crop Memory'
+      });
+      if (!cropped) continue;
+      const mem = {
+        id: uid('mem'),
+        date,
+        tag,
+        caption: caption || file.name.replace(/\.[^.]+$/, ''),
+        description,
+        dataUrl: cropped
+      };
       await idbPut('memories', mem);
       state.memories.unshift(mem);
+      saved++;
     }
-    closeModal();
-    showToast('Photos saved uncropped.', '📸');
-    onSaved();
+
+    if (saved > 0) {
+      showToast(`${saved} photo(s) saved.`, '📸');
+      onSaved();
+    } else {
+      showToast('No photos were saved.', 'ℹ️');
+    }
   };
 }
 
