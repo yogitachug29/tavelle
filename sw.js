@@ -1,9 +1,9 @@
-const CACHE_NAME = 'tavelle-v3';
+const CACHE_NAME = 'tavelle-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/logo.png',
+  './assets/logo.png?v=2',
   './css/styles.css',
   './css/themes.css',
   './css/components.css',
