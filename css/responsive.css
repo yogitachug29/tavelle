@@ -4,6 +4,56 @@
   .toast-stack { left: auto; width: 360px; }
 }
 
+@media (max-width: 639.98px) {
+  .tavelle-body,
+  .app-shell,
+  .app-main {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .mobile-header {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-lockup.compact,
+  .brand-copy {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .brand-subline {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+
+  .hero-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .hero-identity,
+  .hero-copy {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .hero-greeting {
+    font-size: 24px;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+
 @media (min-width: 1024px) {
   .mobile-header, .mobile-bottom-nav { display: none; }
   .desktop-sidebar {

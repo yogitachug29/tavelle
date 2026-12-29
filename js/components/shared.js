@@ -15,9 +15,9 @@ export function applyTheme(themeId) {
   document.body.setAttribute('data-theme', themeId || 'coquette');
 }
 
-export function renderAvatar(size = 48) {
-  if (state.settings.userPhoto) {
+export function renderAvatar(size = 48, { preferBrand = false } = {}) {
+  if (!preferBrand && state.settings.userPhoto) {
     return `<img src="${state.settings.userPhoto}" alt="Profile" style="width:${size}px;height:${size}px;border-radius:16px;object-fit:contain;background:#fff;border:2px solid #fff;" />`;
   }
-  return `<div class="brand-mark" style="width:${size}px;height:${size}px;"><img src="./assets/logo.png" alt="Tavelle" onerror="this.onerror=null;this.src='./logo.png';" /></div>`;
+  return `<div class="brand-mark" style="width:${size}px;height:${size}px;"><img src="./assets/tavelle.png?v=7" alt="Tavelle" /></div>`;
 }

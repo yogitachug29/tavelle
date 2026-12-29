@@ -24,16 +24,16 @@ export function renderDashboard(ctx) {
     <div class="stack-lg">
       <section class="paper-card hero-card">
         <div class="washi-tape"></div>
-        <div class="row-between">
-          <div class="row-gap" style="gap:14px;">
-            ${renderAvatar(60)}
-            <div>
+        <div class="row-between hero-row">
+          <div class="row-gap hero-identity" style="gap:14px;">
+            ${renderAvatar(60, { preferBrand: true })}
+            <div class="hero-copy">
               <p class="muted" style="font-size:12px;font-weight:700;">${escapeHtml(formatDisplayDate(today))}${meta.daysToBirthday === 0 ? ' · 🎂 Birthday!' : ''}</p>
-              <h2 class="heading-serif" style="font-size:28px;">Hello, ${escapeHtml(state.settings.userName)}</h2>
+              <h2 class="heading-serif hero-greeting">Hello, ${escapeHtml(state.settings.userName)}</h2>
               <p class="hand-note">"${escapeHtml(dailyAff || quote)}"</p>
             </div>
           </div>
-          <div class="row-gap">
+          <div class="row-gap hero-actions">
             <button type="button" id="dash-quick-journal" class="btn btn-accent">✍️ Quick Entry</button>
             <button type="button" id="dash-go-todo" class="btn">☑️ To-Do</button>
           </div>

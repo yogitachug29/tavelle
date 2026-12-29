@@ -47,6 +47,14 @@ export async function loadAndMigrateState() {
       savingsGoal: { ...DEFAULT_SETTINGS.savingsGoal, ...(saved.savingsGoal || {}) },
       savingsLogs: Array.isArray(saved.savingsLogs) ? saved.savingsLogs : []
     };
+
+    // One-time cleanup for legacy Dayora avatar stored in IndexedDB settings
+    const cleanedFlag = 'tavelle_dayora_photo_cleared_v1';
+    if (!localStorage.getItem(cleanedFlag) && typeof state.settings.userPhoto === 'string' && state.settings.userPhoto.startsWith('data:image')) {
+      state.settings.userPhoto = '';
+      await idbPut('settings', { ...state.settings, id: saved.id || 'default' });
+      localStorage.setItem(cleanedFlag, '1');
+    }
   }
 
   const alreadySeeded =
