@@ -1,6 +1,6 @@
 import { THEMES } from '../../config.js';
 import { state } from '../../state.js';
-import { getProfileMeta } from '../../utils/dates.js';
+import { getProfileMeta, todayStr } from '../../utils/dates.js';
 import { escapeHtml } from '../../utils/helpers.js';
 import { idbPut } from '../../database/db.js';
 import { clearAllUserData, exportJSONBackup, exportZIPBackup, restoreFromJSONText } from '../../database/backup.js';
@@ -13,6 +13,7 @@ export function renderSettings() {
   const s = state.settings;
   const meta = getProfileMeta(s.userDob);
   const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const maxDob = todayStr();
 
   return `
     <div class="stack-lg" style="max-width:760px;">
@@ -28,8 +29,20 @@ export function renderSettings() {
           <div class="stack-sm" style="flex:1;min-width:220px;">
             <input id="p-name" class="input" value="${escapeHtml(s.userName)}" placeholder="Your name" />
             <div class="grid-2">
-              <select id="p-gender" class="select"><option value="female" ${s.userGender === 'female' ? 'selected' : ''}>Female</option><option value="male" ${s.userGender === 'male' ? 'selected' : ''}>Male</option></select>
-              <input id="p-dob" type="date" class="input" value="${escapeHtml(s.userDob || '')}" />
+              <div class="stack-sm" style="gap:4px;">
+                <label for="p-gender" class="muted" style="font-size:12px;font-weight:700;">Gender</label>
+                <select id="p-gender" class="select">
+                  <option value="female" ${s.userGender === 'female' ? 'selected' : ''}>Female</option>
+                  <option value="male" ${s.userGender === 'male' ? 'selected' : ''}>Male</option>
+                </select>
+              </div>
+              <div class="stack-sm" style="gap:4px;">
+                <label for="p-dob" class="muted" style="font-size:12px;font-weight:700;">Date of Birth (DOB)</label>
+                <input id="p-dob" type="date" class="input dob-input" value="${escapeHtml(s.userDob || '')}" max="${escapeHtml(maxDob)}" />
+                <span class="muted" style="font-size:11px;">
+                  ${s.userDob ? 'Saved for birthday & age.' : 'Add DOB for birthday badge & age.'}
+                </span>
+              </div>
             </div>
           </div>
         </div>

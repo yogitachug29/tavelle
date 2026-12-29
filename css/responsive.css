@@ -52,6 +52,11 @@
     flex-wrap: wrap;
     width: 100%;
   }
+
+  .dob-input {
+    min-height: 44px;
+    line-height: 1.2;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -66,3 +71,6 @@
   .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+```[cite: 16]
+
+Note: `todayStr()` is already exported by `../../utils/dates.js` (used in `dashboardView.js`), so `max="${escapeHtml(maxDob)}"` prevents future-date picks without needing any extra helper[cite: 7].
