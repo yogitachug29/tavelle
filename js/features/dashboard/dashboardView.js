@@ -26,7 +26,7 @@ export function renderDashboard(ctx) {
         <div class="washi-tape"></div>
         <div class="row-between hero-row">
           <div class="row-gap hero-identity" style="gap:14px;">
-            ${renderAvatar(60, { preferBrand: true })}
+            ${renderAvatar(60)}
             <div class="hero-copy">
               <p class="muted" style="font-size:12px;font-weight:700;">${escapeHtml(formatDisplayDate(today))}${meta.daysToBirthday === 0 ? ' · 🎂 Birthday!' : ''}</p>
               <h2 class="heading-serif hero-greeting">Hello, ${escapeHtml(state.settings.userName)}</h2>

@@ -23,7 +23,7 @@ export async function loadAndMigrateState() {
     state.habitLogs[row.id] = row.dates && typeof row.dates === 'object' ? row.dates : {};
   });
   state.memories = memories.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-  state.events = events.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  state.events = events.sort((a, b) => String(a.date || '').localeCompare(String(a.date || '')));
 
   state.goals = goals.filter((g) => !g?.isTodo);
   state.todos = goals
@@ -47,14 +47,6 @@ export async function loadAndMigrateState() {
       savingsGoal: { ...DEFAULT_SETTINGS.savingsGoal, ...(saved.savingsGoal || {}) },
       savingsLogs: Array.isArray(saved.savingsLogs) ? saved.savingsLogs : []
     };
-
-    // One-time cleanup for legacy Dayora avatar stored in IndexedDB settings
-    const cleanedFlag = 'tavelle_dayora_photo_cleared_v1';
-    if (!localStorage.getItem(cleanedFlag) && typeof state.settings.userPhoto === 'string' && state.settings.userPhoto.startsWith('data:image')) {
-      state.settings.userPhoto = '';
-      await idbPut('settings', { ...state.settings, id: saved.id || 'default' });
-      localStorage.setItem(cleanedFlag, '1');
-    }
   }
 
   const alreadySeeded =

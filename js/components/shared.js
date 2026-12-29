@@ -17,7 +17,7 @@ export function applyTheme(themeId) {
 
 export function renderAvatar(size = 48, { preferBrand = false } = {}) {
   if (!preferBrand && state.settings.userPhoto) {
-    return `<img src="${state.settings.userPhoto}" alt="Profile" style="width:${size}px;height:${size}px;border-radius:16px;object-fit:contain;background:#fff;border:2px solid #fff;" />`;
+    return `<img src="${state.settings.userPhoto}" alt="Profile" style="width:${size}px;height:${size}px;border-radius:16px;object-fit:cover;background:#fff;border:2px solid #fff;" />`;
   }
   return `<div class="brand-mark" style="width:${size}px;height:${size}px;"><img src="./assets/tavelle.png?v=7" alt="Tavelle" /></div>`;
 }
