@@ -2,7 +2,7 @@ import { MONTHS } from '../../config.js';
 import { state } from '../../state.js';
 import { escapeHtml } from '../../utils/helpers.js';
 import { idbPut } from '../../database/db.js';
-import { showToast } from '../../components/shared.js';
+import { renderMonthlyProgressionTracker, showToast } from '../../components/shared.js';
 import { getMonthlyHabitReport } from '../habits/habitStats.js';
 
 function linesHtml(raw, bullet) {
@@ -54,6 +54,17 @@ export function renderMonthlyRecap() {
             <div class="stack-md">
               ${photos.slice(1, 4).map((p) => `<div class="stack-sm"><div class="scrap-photo-tape"><img src="${p.dataUrl}" style="width:100%;max-height:145px;object-fit:contain;" /></div><p class="hand-note">${escapeHtml(p.description || p.caption || '')}</p></div>`).join('')}
               <div class="scrap-dotted-box"><strong class="hand-note" style="font-size:20px;">✿ note to self</strong><p class="hand-note" style="white-space:pre-line;">${escapeHtml(r.reflection || 'Every little moment counts.')}</p></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="scrap-dotted-box">
+              <strong class="hand-note" style="font-size:22px;">step tracker · ${MONTHS[m].toLowerCase()}</strong>
+              ${renderMonthlyProgressionTracker(y, m, 'steps')}
+            </div>
+            <div class="scrap-dotted-box">
+              <strong class="hand-note" style="font-size:22px;">rate your day · ${MONTHS[m].toLowerCase()}</strong>
+              ${renderMonthlyProgressionTracker(y, m, 'rating')}
             </div>
           </div>
         </div>

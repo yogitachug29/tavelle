@@ -1,8 +1,13 @@
-import { BRAND } from '../config.js';
+import { BRAND, DIARY_REMINDER_THOUGHTS } from '../config.js';
 import { state } from '../state.js';
 import { todayStr } from '../utils/dates.js';
 
 let reminderTimer = null;
+
+export function getDiaryReminderThought() {
+  const day = new Date().getDate();
+  return DIARY_REMINDER_THOUGHTS[day % DIARY_REMINDER_THOUGHTS.length];
+}
 
 export function showReminderBanner(title, body) {
   const banner = document.getElementById('reminder-banner');
@@ -26,11 +31,12 @@ export async function requestNotificationPermission() {
 }
 
 export function sendTestNotification() {
+  const title = `${BRAND.name} · Diary Check-In`;
+  const thought = getDiaryReminderThought();
   if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification(`${BRAND.name} Check-In`, { body: 'Take a quiet minute to log your mood and a memory.' });
-  } else {
-    showReminderBanner(`${BRAND.name} Check-In`, 'In-app preview (local browser reminders only; no background push server).');
+    new Notification(title, { body: thought });
   }
+  showReminderBanner(title, thought);
 }
 
 export function startReminderLoop(onOpenQuickJournal) {

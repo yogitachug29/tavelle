@@ -23,7 +23,7 @@ export async function loadAndMigrateState() {
     state.habitLogs[row.id] = row.dates && typeof row.dates === 'object' ? row.dates : {};
   });
   state.memories = memories.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-  state.events = events.sort((a, b) => String(a.date || '').localeCompare(String(a.date || '')));
+  state.events = events.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
 
   state.goals = goals.filter((g) => !g?.isTodo);
   state.todos = goals
@@ -41,6 +41,8 @@ export async function loadAndMigrateState() {
     state.settings = {
       ...structuredClone(DEFAULT_SETTINGS),
       ...saved,
+      customSoft: saved.customSoft || DEFAULT_SETTINGS.customSoft,
+      customAccent: saved.customAccent || DEFAULT_SETTINGS.customAccent,
       dailyAffirmation: { ...DEFAULT_SETTINGS.dailyAffirmation, ...(saved.dailyAffirmation || {}) },
       seenAffirmations: Array.isArray(saved.seenAffirmations) ? saved.seenAffirmations : [],
       savedAffirmations: Array.isArray(saved.savedAffirmations) ? saved.savedAffirmations : [],

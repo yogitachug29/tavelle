@@ -1,11 +1,11 @@
 import { state } from '../../state.js';
 import { escapeHtml } from '../../utils/helpers.js';
 import { idbPut } from '../../database/db.js';
-import { showToast } from '../../components/shared.js';
+import { renderYearlyPixelSheet, showToast } from '../../components/shared.js';
 
 export function renderYearlyRecap() {
-  const y = String(state.yearRecapYear);
-  const yr = state.yearlyRecaps[y] || { id: y, achievements: '', futureLetter: '' };
+  const y = Number(state.yearRecapYear) || new Date().getFullYear();
+  const yr = state.yearlyRecaps[String(y)] || { id: String(y), achievements: '', futureLetter: '' };
   return `
     <div class="stack-lg">
       <div class="row-between">
@@ -17,6 +17,16 @@ export function renderYearlyRecap() {
         <textarea id="yr-ach" rows="3" class="textarea" placeholder="Achievements this year...">${escapeHtml(yr.achievements || '')}</textarea>
         <textarea id="yr-letter" rows="5" class="textarea lined-textarea" placeholder="A letter to your future self...">${escapeHtml(yr.futureLetter || '')}</textarea>
         <button type="button" id="yr-save" class="btn btn-accent">Save ${y} Recap</button>
+      </section>
+
+      <section class="paper-card stack-md">
+        <h3 class="hand-note" style="font-size:34px;color:var(--ink);text-align:center;">Step Tracker</h3>
+        ${renderYearlyPixelSheet(y, 'steps')}
+      </section>
+
+      <section class="paper-card stack-md">
+        <h3 class="hand-note" style="font-size:34px;color:var(--ink);text-align:center;">Rate Your Day</h3>
+        ${renderYearlyPixelSheet(y, 'rating')}
       </section>
     </div>
   `;

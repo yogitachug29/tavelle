@@ -47,6 +47,45 @@ export const MOODS = [
   { id: 'stressed', emoji: '🫠', label: 'Overwhelmed', bg: '#F8D7DA' }
 ];
 
+export const STEP_RANGES = [
+  { id: '0-2k',   label: '0 – 2,000 Steps',     min: 0,     max: 1999,     color: '#F1DEDF' },
+  { id: '2-4k',   label: '2,001 – 4,000 Steps', min: 2000,  max: 3999,     color: '#EBD3C5' },
+  { id: '4-6k',   label: '4,001 – 6,000 Steps', min: 4000,  max: 5999,     color: '#DCE5D8' },
+  { id: '6-8k',   label: '6,001 – 8,000 Steps', min: 6000,  max: 7999,     color: '#C7DCE3' },
+  { id: '8-10k',  label: '8,001 – 9,999 Steps', min: 8000,  max: 9999,     color: '#E6E1EF' },
+  { id: '10k+',   label: '10,000+ Steps',       min: 10000, max: Infinity, color: '#B99AA7' }
+];
+
+export const DAY_RATINGS = [
+  { value: 1, label: '1★ Star',   color: '#E8C5C5' },
+  { value: 2, label: '2★ Stars',  color: '#EED6B8' },
+  { value: 3, label: '3★ Stars',  color: '#E9E2C8' },
+  { value: 4, label: '4★ Stars',  color: '#CFE0CE' },
+  { value: 5, label: '5★ Stars',  color: '#B99AA7' }
+];
+
+export const DIARY_REMINDER_THOUGHTS = [
+  'Two quiet minutes today builds a whole year of memories.',
+  'Little chapters matter. Jot down one thing that made you smile today.',
+  'Consistency beats perfection—even one sentence keeps your story alive.',
+  'Pause, breathe, and save a piece of today before it fades.',
+  'Your future self will love reading about today. Open Tavelle for a minute.',
+  'What was the softest moment of your day? Write it down.',
+  'Check in with yourself—your thoughts deserve a safe little page.'
+];
+
+export function getStepRange(steps) {
+  if (steps === null || steps === undefined || steps === '') return null;
+  const n = Number(steps);
+  if (!Number.isFinite(n) || n < 0) return null;
+  return STEP_RANGES.find((r) => n >= r.min && n <= r.max) || STEP_RANGES[STEP_RANGES.length - 1];
+}
+
+export function getDayRatingMeta(rating) {
+  const n = Number(rating);
+  return DAY_RATINGS.find((r) => r.value === n) || null;
+}
+
 export const QUOTES = [
   'Collect moments, not things. Every small day is part of your story.',
   'You do not have to be perfect to have a beautiful year.',

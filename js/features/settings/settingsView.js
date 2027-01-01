@@ -51,7 +51,20 @@ export function renderSettings() {
           <p class="muted" style="font-size:12px;margin-bottom:8px;">Theme</p>
           <div class="row-gap">
             ${THEMES.map((t) => `<button type="button" data-theme-pick="${t.id}" class="btn btn-sm ${s.theme === t.id ? 'btn-accent' : ''}"><span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${t.swatch};margin-right:6px;"></span>${t.name}</button>`).join('')}
+            <button type="button" data-theme-pick="custom" class="btn btn-sm ${s.theme === 'custom' ? 'btn-accent' : ''}"><span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${escapeHtml(s.customAccent || '#865765')};margin-right:6px;"></span>Custom</button>
           </div>
+          ${s.theme === 'custom' ? `
+            <div class="row-gap" style="margin-top:10px;gap:16px;">
+              <label class="row-gap" style="font-size:12px;font-weight:700;">
+                <span>Soft Tint</span>
+                <input id="p-custom-soft" type="color" value="${escapeHtml(s.customSoft || '#F1DEDF')}" />
+              </label>
+              <label class="row-gap" style="font-size:12px;font-weight:700;">
+                <span>Accent</span>
+                <input id="p-custom-accent" type="color" value="${escapeHtml(s.customAccent || '#865765')}" />
+              </label>
+            </div>
+          ` : ''}
         </div>
         <button type="button" id="p-save" class="btn btn-accent">Save Profile</button>
       </section>
@@ -101,6 +114,16 @@ export function bindSettings(ctx) {
       await idbPut('settings', state.settings);
       ctx.rerender();
     };
+  });
+  document.getElementById('p-custom-soft')?.addEventListener('input', async (e) => {
+    state.settings.customSoft = e.target.value;
+    applyTheme('custom');
+    await idbPut('settings', state.settings);
+  });
+  document.getElementById('p-custom-accent')?.addEventListener('input', async (e) => {
+    state.settings.customAccent = e.target.value;
+    applyTheme('custom');
+    await idbPut('settings', state.settings);
   });
   document.getElementById('p-save')?.addEventListener('click', async () => {
     state.settings.userName = document.getElementById('p-name').value.trim() || 'Friend';

@@ -66,11 +66,12 @@
     width: 256px; padding: 22px 14px; background: rgba(255, 253, 251, 0.9);
     border-right: 1px solid var(--border-soft); z-index: 30;
   }
-  .app-main { margin-left: 256px; padding: 32px 36px 48px; }
+  .app-main {
+    margin-left: 256px;
+    max-width: none;
+    padding: 28px 32px 48px;
+  }
   .fab-btn { right: 28px; bottom: 28px; }
   .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-```[cite: 16]
-
-Note: `todayStr()` is already exported by `../../utils/dates.js` (used in `dashboardView.js`), so `max="${escapeHtml(maxDob)}"` prevents future-date picks without needing any extra helper[cite: 7].

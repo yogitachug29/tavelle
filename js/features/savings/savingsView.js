@@ -7,8 +7,8 @@ import { confirmDialog } from '../../components/modals.js';
 import { showToast } from '../../components/shared.js';
 
 export function renderSavings() {
-  const g = state.settings.savingsGoal;
-  const logs = state.settings.savingsLogs || [];
+  const g = state.settings.savingsGoal || {};
+  const logs = Array.isArray(state.settings.savingsLogs) ? state.settings.savingsLogs : [];
   const saved = logs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const target = Math.max(0, Number(g.targetAmount) || 0);
   const remaining = Math.max(0, target - saved);
@@ -20,14 +20,15 @@ export function renderSavings() {
     daysLeft = Math.max(0, Math.ceil((new Date(ty, tm - 1, td) - today) / 86400000));
   }
   const daily = daysLeft && remaining > 0 ? Math.ceil(remaining / daysLeft) : remaining;
+  const currency = escapeHtml(g.currency || '₹');
 
   return `
     <div class="stack-lg">
       <div><h2 class="heading-serif" style="font-size:30px;">Savings</h2><p class="hand-note">${escapeHtml(g.motivation || SAVING_QUOTES[0])}</p></div>
       <section class="paper-card hero-card stack-sm">
-        <div class="row-between"><strong>${escapeHtml(g.title)}</strong><span class="pill pill-warm">${daysLeft !== null ? `${daysLeft} days left` : 'No deadline'}</span></div>
+        <div class="row-between"><strong>${escapeHtml(g.title || 'My Dream Goal')}</strong><span class="pill pill-warm">${daysLeft !== null ? `${daysLeft} days left` : 'No deadline'}</span></div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-        <p class="muted" style="font-size:13px;">Saved ${g.currency}${saved.toLocaleString()} / ${g.currency}${target.toLocaleString()} (${pct}%) · Suggest ${g.currency}${daily.toLocaleString()}/day</p>
+        <p class="muted" style="font-size:13px;">Saved ${currency}${saved.toLocaleString()} / ${currency}${target.toLocaleString()} (${pct}%) · Suggest ${currency}${daily.toLocaleString()}/day</p>
       </section>
       <div class="grid-2">
         <section class="paper-card stack-sm">
@@ -39,10 +40,10 @@ export function renderSavings() {
         </section>
         <section class="paper-card stack-sm">
           <h3 class="heading-serif">Goal Setup</h3>
-          <input id="s-title" class="input" value="${escapeHtml(g.title)}" />
+          <input id="s-title" class="input" value="${escapeHtml(g.title || '')}" />
           <div class="grid-2">
-            <input id="s-curr" class="input" value="${escapeHtml(g.currency || '₹')}" maxlength="3" />
-            <input id="s-target" type="number" class="input" value="${target}" />
+            <input id="s-curr" class="input" value="${currency}" maxlength="3" />
+            <input id="s-target" type="number" min="0" class="input" value="${target}" />
           </div>
           <input id="s-tdate" type="date" value="${escapeHtml(g.targetDate || '')}" class="input" />
           <div class="row-gap">
@@ -53,7 +54,7 @@ export function renderSavings() {
         </section>
       </div>
       <section class="paper-card stack-sm">
-        ${logs.map((x) => `<div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border-soft);"><div><strong>+${g.currency}${Number(x.amount).toLocaleString()}</strong> <span class="muted">${escapeHtml(formatDisplayDate(x.date))} ${x.note ? '· ' + escapeHtml(x.note) : ''}</span></div><button type="button" data-sdel="${x.id}" class="btn btn-danger btn-sm">Delete</button></div>`).join('') || '<p class="muted">No savings logged yet.</p>'}
+        ${logs.map((x) => `<div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border-soft);"><div><strong>+${currency}${Number(x.amount).toLocaleString()}</strong> <span class="muted">${escapeHtml(formatDisplayDate(x.date))} ${x.note ? '· ' + escapeHtml(x.note) : ''}</span></div><button type="button" data-sdel="${x.id}" class="btn btn-danger btn-sm">Delete</button></div>`).join('') || '<p class="muted">No savings logged yet.</p>'}
       </section>
     </div>
   `;
@@ -66,16 +67,18 @@ export function bindSavings(ctx) {
   document.getElementById('s-add')?.addEventListener('click', async () => {
     const amount = Number(document.getElementById('s-amt').value);
     if (!amount || amount <= 0) return showToast('Enter a valid amount.', '⚠️');
+    state.settings.savingsLogs = Array.isArray(state.settings.savingsLogs) ? state.settings.savingsLogs : [];
     state.settings.savingsLogs.unshift({ id: uid('sav'), amount, date: document.getElementById('s-date').value || todayStr(), note: document.getElementById('s-note').value.trim() });
     await idbPut('settings', state.settings);
     showToast('Saving logged.', '🐷');
     ctx.rerender();
   });
   document.getElementById('s-save-goal')?.addEventListener('click', async () => {
+    const targetAmount = Math.max(0, Number(document.getElementById('s-target').value) || 0);
     state.settings.savingsGoal = {
       title: document.getElementById('s-title').value.trim() || 'My Dream Goal',
       currency: document.getElementById('s-curr').value.trim() || '₹',
-      targetAmount: Number(document.getElementById('s-target').value) || 0,
+      targetAmount,
       targetDate: document.getElementById('s-tdate').value || '',
       motivation: document.getElementById('s-mot').value.trim() || SAVING_QUOTES[0]
     };
@@ -85,7 +88,7 @@ export function bindSavings(ctx) {
   });
   document.querySelectorAll('[data-sdel]').forEach((b) => {
     b.onclick = () => confirmDialog('Delete Deposit?', 'Remove this entry?', async () => {
-      state.settings.savingsLogs = state.settings.savingsLogs.filter((x) => x.id !== b.dataset.sdel);
+      state.settings.savingsLogs = (state.settings.savingsLogs || []).filter((x) => x.id !== b.dataset.sdel);
       await idbPut('settings', state.settings);
       ctx.rerender();
     });

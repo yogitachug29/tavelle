@@ -8,6 +8,8 @@ export const DEFAULT_SETTINGS = {
   userGender: 'female',
   userDob: '',
   theme: 'coquette',
+  customSoft: '#F1DEDF',
+  customAccent: '#865765',
   dailyReminderEnabled: false,
   dailyReminderTime: '21:00',
   habitReminderEnabled: false,

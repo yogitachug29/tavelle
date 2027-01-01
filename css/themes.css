@@ -51,3 +51,12 @@ body[data-theme="slate"] {
   --accent-hover: #556A7D;
   --accent-soft: #DCE4EC;
 }
+
+body[data-theme="custom"] {
+  --bg-paper: #FAF6F0;
+  --bg-warm: var(--custom-soft, #F1DEDF);
+  --bg-tint: color-mix(in srgb, var(--custom-soft, #F1DEDF) 48%, transparent);
+  --accent: var(--custom-accent, #865765);
+  --accent-hover: color-mix(in srgb, var(--custom-accent, #865765) 85%, #000000);
+  --accent-soft: var(--custom-soft, #F1DEDF);
+}
