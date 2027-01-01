@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tavelle-v16';
+const CACHE_NAME = 'tavelle-v17';
 const ASSETS = [
   './',
   './index.html',
