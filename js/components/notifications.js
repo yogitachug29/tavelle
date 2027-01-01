@@ -62,7 +62,10 @@ export async function subscribeToBackgroundReminders({
 
   const res = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/api/reminders/subscribe`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Bypass-Tunnel-Reminder': 'true'
+    },
     body: JSON.stringify({
       subscription,
       time,
