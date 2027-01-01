@@ -68,10 +68,72 @@
   }
   .app-main {
     margin-left: 256px;
+    width: calc(100% - 256px);
     max-width: none;
     padding: 28px 32px 48px;
+    box-sizing: border-box;
   }
   .fab-btn { right: 28px; bottom: 28px; }
   .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Full-width content spread across all Tavelle views */
+.app-main > *,
+.app-main > * > .stack-lg,
+.app-main > * > .paper-card,
+.view-shell,
+.settings-shell {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.app-main .paper-card,
+.app-main .bento-grid,
+.app-main .grid-2,
+.app-main .grid-3,
+.app-main .grid-4,
+.app-main .grid-stats {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Keep compact controls from stretching across full-width rows */
+.app-main #r-time,
+.app-main input[type="checkbox"],
+.app-main input[type="radio"] {
+  width: auto;
+  max-width: none;
+}
+
+/* Custom theme color swatch cards */
+.settings-shell .color-swatch-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft, #e5d8d8);
+  background: var(--paper-bg, #fffdfb);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-shell input[type="color"] {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.settings-shell .color-swatch-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  flex: 0 0 auto;
 }

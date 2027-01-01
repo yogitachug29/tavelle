@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tavelle-v13';
+const CACHE_NAME = 'tavelle-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -77,5 +77,42 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let data = {
+    title: 'Tavelle · Diary Check-In',
+    body: 'Take two quiet minutes for today’s chapter.',
+    url: './'
+  };
+  try {
+    if (event.data) data = { ...data, ...event.data.json() };
+  } catch {
+    if (event.data) data.body = event.data.text();
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: './assets/tavelle.png?v=9',
+      badge: './assets/tavelle.png?v=9',
+      tag: 'tavelle-daily-reminder',
+      renotify: true,
+      data: { url: data.url || './' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || './';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if ('focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
   );
 });

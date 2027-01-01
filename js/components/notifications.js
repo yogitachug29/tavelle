@@ -1,8 +1,15 @@
-import { BRAND, DIARY_REMINDER_THOUGHTS } from '../config.js';
+import { BRAND, DIARY_REMINDER_THOUGHTS, PUSH_SERVER_URL, VAPID_PUBLIC_KEY } from '../config.js';
 import { state } from '../state.js';
 import { todayStr } from '../utils/dates.js';
 
 let reminderTimer = null;
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = atob(base64);
+  return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+}
 
 export function getDiaryReminderThought() {
   const day = new Date().getDate();
@@ -28,6 +35,42 @@ export async function requestNotificationPermission() {
   }
   const status = await Notification.requestPermission();
   return { status, openedPrompt: true };
+}
+
+export async function subscribeToBackgroundReminders({
+  apiBaseUrl = PUSH_SERVER_URL,
+  vapidPublicKey = VAPID_PUBLIC_KEY,
+  time,
+  timezone
+}) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    throw new Error('Background push is not supported on this browser.');
+  }
+  const permission = await requestNotificationPermission();
+  if (permission.status !== 'granted') {
+    throw new Error('Notification permission was not granted.');
+  }
+
+  const reg = await navigator.serviceWorker.ready;
+  let subscription = await reg.pushManager.getSubscription();
+  if (!subscription) {
+    subscription = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+    });
+  }
+
+  const res = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/api/reminders/subscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      subscription,
+      time,
+      timezone: timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'
+    })
+  });
+  if (!res.ok) throw new Error('Could not save reminder on server.');
+  return subscription;
 }
 
 export function sendTestNotification() {
@@ -56,7 +99,10 @@ export function startReminderLoop(onOpenQuickJournal) {
     if (state.lastReminderFired === stamp) return;
     if (state.settings.dailyReminderEnabled && state.settings.dailyReminderTime === hhmm) {
       state.lastReminderFired = stamp;
-      sendTestNotification();
+      const hasPush = Boolean((state.settings.pushServerUrl || PUSH_SERVER_URL) && (state.settings.vapidPublicKey || VAPID_PUBLIC_KEY));
+      if (!hasPush) {
+        sendTestNotification();
+      }
     }
   }, 30000);
 }

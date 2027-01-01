@@ -15,6 +15,8 @@ export const DEFAULT_SETTINGS = {
   habitReminderEnabled: false,
   habitReminderTime: '09:00',
   eventReminderEnabled: true,
+  pushServerUrl: 'http://localhost:3000',
+  vapidPublicKey: '',
   affirmationApiUrl: '',
   dailyAffirmation: { date: '', text: '' },
   seenAffirmations: [],

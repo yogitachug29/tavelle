@@ -1,11 +1,15 @@
-import { THEMES } from '../../config.js';
+import { THEMES, PUSH_SERVER_URL, VAPID_PUBLIC_KEY } from '../../config.js';
 import { state } from '../../state.js';
 import { getProfileMeta, todayStr } from '../../utils/dates.js';
 import { escapeHtml } from '../../utils/helpers.js';
 import { idbPut } from '../../database/db.js';
 import { clearAllUserData, exportJSONBackup, exportZIPBackup, restoreFromJSONText } from '../../database/backup.js';
 import { confirmDialog } from '../../components/modals.js';
-import { requestNotificationPermission, sendTestNotification } from '../../components/notifications.js';
+import {
+  requestNotificationPermission,
+  sendTestNotification,
+  subscribeToBackgroundReminders
+} from '../../components/notifications.js';
 import { applyTheme, renderAvatar, showToast } from '../../components/shared.js';
 import { openImageCropper } from '../../components/imageCropper.js';
 
@@ -16,29 +20,35 @@ export function renderSettings() {
   const maxDob = todayStr();
 
   return `
-    <div class="stack-lg" style="max-width:760px;">
-      <div><h2 class="heading-serif" style="font-size:30px;">Settings</h2><p class="hand-note">Tavelle · Your life, your story.</p></div>
+    <div class="stack-lg settings-shell" style="width:100%;max-width:none;">
+      <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 class="heading-serif" style="font-size:30px;">Settings</h2>
+          <p class="hand-note">Tavelle · Your life, your story.</p>
+        </div>
+        ${meta.age !== null ? `<span class="pill pill-warm">🎂 ${meta.age} yrs · ${meta.daysToBirthday} days to birthday</span>` : ''}
+      </div>
 
-      <section class="paper-card stack-md">
+      <section class="paper-card stack-md" style="width:100%;">
         <h3 class="heading-serif">Profile</h3>
-        <div class="row-gap" style="gap:16px;">
-          <div class="stack-sm" style="align-items:center;">
+        <div class="row-gap" style="gap:20px;flex-wrap:wrap;align-items:flex-start;">
+          <div class="stack-sm" style="align-items:center;flex:0 0 auto;">
             ${renderAvatar(76)}
             <label class="btn btn-sm">Photo<input id="p-photo" type="file" accept="image/*" class="hidden" /></label>
           </div>
-          <div class="stack-sm" style="flex:1;min-width:220px;">
-            <input id="p-name" class="input" value="${escapeHtml(s.userName)}" placeholder="Your name" />
-            <div class="grid-2">
+          <div class="stack-sm" style="flex:1 1 320px;min-width:0;">
+            <input id="p-name" class="input" style="width:100%;" value="${escapeHtml(s.userName)}" placeholder="Your name" />
+            <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
               <div class="stack-sm" style="gap:4px;">
                 <label for="p-gender" class="muted" style="font-size:12px;font-weight:700;">Gender</label>
-                <select id="p-gender" class="select">
+                <select id="p-gender" class="select" style="width:100%;">
                   <option value="female" ${s.userGender === 'female' ? 'selected' : ''}>Female</option>
                   <option value="male" ${s.userGender === 'male' ? 'selected' : ''}>Male</option>
                 </select>
               </div>
               <div class="stack-sm" style="gap:4px;">
                 <label for="p-dob" class="muted" style="font-size:12px;font-weight:700;">Date of Birth (DOB)</label>
-                <input id="p-dob" type="date" class="input dob-input" value="${escapeHtml(s.userDob || '')}" max="${escapeHtml(maxDob)}" />
+                <input id="p-dob" type="date" class="input dob-input" style="width:100%;" value="${escapeHtml(s.userDob || '')}" max="${escapeHtml(maxDob)}" />
                 <span class="muted" style="font-size:11px;">
                   ${s.userDob ? 'Saved for birthday & age.' : 'Add DOB for birthday badge & age.'}
                 </span>
@@ -46,15 +56,14 @@ export function renderSettings() {
             </div>
           </div>
         </div>
-        ${meta.age !== null ? `<p class="pill pill-warm">🎂 ${meta.age} yrs · ${meta.daysToBirthday} days to birthday</p>` : ''}
         <div>
           <p class="muted" style="font-size:12px;margin-bottom:8px;">Theme</p>
-          <div class="row-gap">
+          <div class="row-gap" style="flex-wrap:wrap;">
             ${THEMES.map((t) => `<button type="button" data-theme-pick="${t.id}" class="btn btn-sm ${s.theme === t.id ? 'btn-accent' : ''}"><span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${t.swatch};margin-right:6px;"></span>${t.name}</button>`).join('')}
             <button type="button" data-theme-pick="custom" class="btn btn-sm ${s.theme === 'custom' ? 'btn-accent' : ''}"><span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${escapeHtml(s.customAccent || '#865765')};margin-right:6px;"></span>Custom</button>
           </div>
           ${s.theme === 'custom' ? `
-            <div class="row-gap" style="margin-top:10px;gap:16px;">
+            <div class="row-gap" style="margin-top:10px;gap:16px;flex-wrap:wrap;">
               <label class="row-gap" style="font-size:12px;font-weight:700;">
                 <span>Soft Tint</span>
                 <input id="p-custom-soft" type="color" value="${escapeHtml(s.customSoft || '#F1DEDF')}" />
@@ -69,22 +78,32 @@ export function renderSettings() {
         <button type="button" id="p-save" class="btn btn-accent">Save Profile</button>
       </section>
 
-      <section class="paper-card stack-sm">
-        <div class="row-between"><h3 class="heading-serif">Reminders & AI Affirmations</h3><span class="pill">Permission: ${perm}</span></div>
-        <label class="row-between" style="cursor:pointer;"><span>Daily check-in reminder</span><span class="row-gap"><input id="r-time" type="time" class="input" style="width:auto;" value="${escapeHtml(s.dailyReminderTime || '21:00')}" /><input id="r-en" type="checkbox" ${s.dailyReminderEnabled ? 'checked' : ''} /></span></label>
-        <input id="r-api" class="input" value="${escapeHtml(s.affirmationApiUrl || '')}" placeholder="Optional HTTPS AI affirmation endpoint (proxy URL)" />
-        <div class="row-gap">
+      <section class="paper-card stack-sm" style="width:100%;">
+        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+          <h3 class="heading-serif">Reminders & AI Affirmations</h3>
+          <span class="pill">Permission: ${perm}</span>
+        </div>
+        <label class="row-between" style="cursor:pointer;flex-wrap:wrap;gap:8px;">
+          <span>Daily check-in reminder</span>
+          <span class="row-gap">
+            <input id="r-time" type="time" class="input" style="width:auto;" value="${escapeHtml(s.dailyReminderTime || '21:00')}" />
+            <input id="r-en" type="checkbox" ${s.dailyReminderEnabled ? 'checked' : ''} />
+          </span>
+        </label>
+        <input id="r-api" class="input" style="width:100%;" value="${escapeHtml(s.affirmationApiUrl || '')}" placeholder="Optional HTTPS AI affirmation endpoint (proxy URL)" />
+        <input id="r-push-url" class="input" style="width:100%;" value="${escapeHtml(s.pushServerUrl || PUSH_SERVER_URL)}" placeholder="Push server URL (e.g. http://localhost:3000 or Render HTTPS URL)" />
+        <div class="row-gap" style="flex-wrap:wrap;">
           <button type="button" id="r-perm" class="btn btn-sm">${perm === 'denied' ? 'How to Unblock' : 'Request Permission'}</button>
           <button type="button" id="r-test" class="btn btn-soft btn-sm">Test Notification</button>
           <button type="button" id="r-save" class="btn btn-accent btn-sm">Save Reminders</button>
         </div>
-        <p class="muted" style="font-size:12px;">Local browser reminders work while open; no guaranteed background push server is included.</p>
+        <p class="muted" style="font-size:12px;">Background reminders use your configured Push Server URL and built-in VAPID key.</p>
       </section>
 
-      <section class="paper-card stack-sm">
+      <section class="paper-card stack-sm" style="width:100%;">
         <h3 class="heading-serif">Backup & Privacy</h3>
         <p class="muted" style="font-size:12px;">Stored locally in IndexedDB (unencrypted browser storage; keep regular backups).</p>
-        <div class="row-gap">
+        <div class="row-gap" style="flex-wrap:wrap;">
           <button type="button" id="b-json" class="btn btn-sm">Export JSON</button>
           <button type="button" id="b-zip" class="btn btn-soft btn-sm">Export ZIP</button>
           <label class="btn btn-sm">Import JSON<input id="b-import" type="file" accept=".json" class="hidden" /></label>
@@ -139,10 +158,34 @@ export function bindSettings(ctx) {
   });
   document.getElementById('r-test')?.addEventListener('click', sendTestNotification);
   document.getElementById('r-save')?.addEventListener('click', async () => {
-    state.settings.dailyReminderEnabled = Boolean(document.getElementById('r-en').checked);
-    state.settings.dailyReminderTime = document.getElementById('r-time').value || '21:00';
-    state.settings.affirmationApiUrl = document.getElementById('r-api').value.trim();
+    const enabled = Boolean(document.getElementById('r-en').checked);
+    const time = document.getElementById('r-time').value || '21:00';
+    const affirmationApiUrl = document.getElementById('r-api').value.trim();
+    const pushServerUrl = document.getElementById('r-push-url')?.value.trim() || PUSH_SERVER_URL;
+    const vapidPublicKey = state.settings.vapidPublicKey || VAPID_PUBLIC_KEY;
+
+    state.settings.dailyReminderEnabled = enabled;
+    state.settings.dailyReminderTime = time;
+    state.settings.affirmationApiUrl = affirmationApiUrl;
+    state.settings.pushServerUrl = pushServerUrl;
     await idbPut('settings', state.settings);
+
+    if (enabled && pushServerUrl && vapidPublicKey) {
+      try {
+        await subscribeToBackgroundReminders({
+          apiBaseUrl: pushServerUrl,
+          vapidPublicKey,
+          time,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'
+        });
+        showToast('Reminders saved & background push synced.', '🔔');
+        return;
+      } catch (err) {
+        showToast(err.message || 'Saved locally, but push sync failed.', '⚠️');
+        return;
+      }
+    }
+
     showToast('Reminders & affirmation source saved.', '🔔');
   });
   document.getElementById('b-json')?.addEventListener('click', () => { exportJSONBackup(); showToast('JSON backup exported.', '💾'); });
