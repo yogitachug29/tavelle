@@ -6,7 +6,7 @@ export const BRAND = {
   logoPath: './assets/logo.png'
 };
 
-export const PUSH_SERVER_URL = 'http://localhost:3000';
+export const PUSH_SERVER_URL = 'https://tavelle-server.onrender.com';
 export const VAPID_PUBLIC_KEY = 'BF-x77fQJo5FVK5L5AuKE5_6fhRNZSd9uBrmTSSJElEnxMZTBjovdvbtBzMp5RozI_RZZwfG77MB3U5p42eA_iY';
 
 export const DB_CONFIG = {
