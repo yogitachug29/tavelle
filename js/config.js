@@ -7,7 +7,7 @@ export const BRAND = {
 };
 
 export const PUSH_SERVER_URL = 'https://tavelle-server.onrender.com';
-export const VAPID_PUBLIC_KEY = 'BF-x77fQJo5FVK5L5AuKE5_6fhRNZSd9uBrmTSSJElEnxMZTBjovdvbtBzMp5RozI_RZZwfG77MB3U5p42eA_iY';
+export const VAPID_PUBLIC_KEY = 'BD6_TQhyBaqpKW32G72klgb2Yko14v5GRIZ58FRui8FzXZZ_nOXPzbd15BLoXw38IXu0jQHlvm-JanUlEKadNus';
 
 export const DB_CONFIG = {
   name: 'DayoraoScrapbookDB',
