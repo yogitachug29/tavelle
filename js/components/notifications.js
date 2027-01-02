@@ -73,12 +73,24 @@ export async function subscribeToBackgroundReminders({
   return subscription;
 }
 
-export function sendTestNotification() {
+export async function sendTestNotification() {
   const title = `${BRAND.name} · Diary Check-In`;
   const thought = getDiaryReminderThought();
+
   if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification(title, { body: thought });
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(title, {
+        body: thought,
+        icon: './assets/tavelle.png?v=9',
+        badge: './assets/tavelle.png?v=9',
+        tag: 'tavelle-test-notification'
+      });
+    } else {
+      new Notification(title, { body: thought });
+    }
   }
+
   showReminderBanner(title, thought);
 }
 
